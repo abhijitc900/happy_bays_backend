@@ -1,0 +1,22 @@
+/*Update manage_events table.*/
+SET SQL_SAFE_UPDATES = 0;
+INSERT INTO manage_events (
+    month_letters,
+    month,
+    year,
+    date,
+    no_of_events,
+    note,
+    day,
+    service_id,
+    status
+)
+SELECT
+    month_letters,
+    month, year, date, no_of_events, note, day,
+    SUBSTRING_INDEX(service_id, ',', -1) AS service_id,
+    status
+FROM manage_events
+WHERE service_id LIKE '%,%';
+
+UPDATE manage_events SET service_id = SUBSTRING_INDEX(service_id, ',', 1) WHERE service_id LIKE '%,%';

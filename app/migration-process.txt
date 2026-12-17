@@ -1,0 +1,36 @@
+** Its is required to fix the service_id column.
+Before running the update
+It's a good idea to preview the affected rows:
+SELECT * FROM manage_events WHERE service_id LIKE '%,%';
+INSERT INTO manage_events (
+    month_letters,
+    month,
+    year,
+    date,
+    no_of_events,
+    note,
+    day,
+    service_id,
+    status
+)
+SELECT
+    month_letters,
+    month,
+    year,
+    date,
+    no_of_events,
+    note,
+    day,
+    SUBSTRING_INDEX(service_id, ',', -1) AS service_id,
+    status
+FROM manage_events WHERE service_id LIKE '%,%';
+
+UPDATE manage_events SET service_id = SUBSTRING_INDEX(service_id, ',', 1) WHERE id > 0 AND service_id LIKE '%,%';
+
+Use below route to normalize existing phone numbers
+normalize-phone
+
+
+To merge customer data
+run php artisan queue:work database
+then call https://api.detailingportal.ca/api/v1/merge-customer-data POST method
